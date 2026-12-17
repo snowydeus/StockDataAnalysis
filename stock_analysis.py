@@ -1,53 +1,70 @@
 import matplotlib.pyplot as plt
 import yfinance as yf
+import pandas as pd
+
 
 # this is the stock we want to analyze
-ticker_symbol = "NVDA"
+ticker_symbol = [ "NVDA", "AAPL", "VOO"]
+
+# Dictionary that stores each stock's data
+stock_data = {}  
 
 # Download approximately one year of daily stock data
-stock_data = yf.Ticker(ticker_symbol).history(
-    period = "1y",
-    interval = "1d",
-    auto_adjust = True
- )
+for ticker in ticker_symbol:
+    data = yf.Ticker(ticker).history(
+        period = "1y",
+        interval = "1d",
+        auto_adjust = True
+    )
+
+    # Remove rows where closing price is missing
+    data = data.dropna(subset=["Close"])
+
+    # Store the cleaned data in the dictionary
+    stock_data[ticker] = data
 
 # check whether data was successfully downloaded
-if stock_data.empty:
+if data.empty:
     print(f"No data found for ticker symbol: {ticker_symbol}")
-else:
-    # display the first five rows of the downloaded data
-    print("First five rows of the data:")
-    print(stock_data.head())
 
-    # display the names of the available columns.
-    print("\nAvailable columns in the data:")
-    print(stock_data.columns)
+# Store each stock's total return
+returns = {}
 
-    # remove any rows with missing values
-    stock_data.dropna(inplace=True)
-
+for ticker in ticker_symbol:
+    data = stock_data[ticker]
+    
     # Get the first and last closing prices
-    starting_price = stock_data["Close"].iloc[0]
-    ending_price = stock_data["Close"].iloc[-1]
+    starting_price = data["Close"].iloc[0]
+    ending_price = data["Close"].iloc[-1]
 
-    # calculate the total return
+    # Calculate the total return
     total_return = (ending_price - starting_price) / starting_price
 
-    # Display the results
-    print(f"\nTicker: {ticker_symbol}")
-    print(f"Starting Price: ${starting_price:.2f}")
-    print(f"Ending Price: ${ending_price:.2f}")
-    print(f"Total Return over the period: {total_return:.2%}")
+    # Store the total return in the dictionary
+    returns[ticker] = total_return
 
-    # Create a price chart
-    plt.figure(figsize=(10, 5))
-    plt.plot(stock_data.index, stock_data['Close'])
+# Print each stock's return
+print ("total returns:")
 
-    # Add labels and formatting
-    plt.title(f"{ticker_symbol} Adjusted closing price")
-    plt.xlabel("Date")
-    plt.ylabel("Price in Dollars")
-    plt.grid(True)
-    plt.tight_layout()
+for ticker, total_return in returns.items():
+    print(f"{ticker}: {total_return:.2%}")
 
-    plt.show(block=True)
+# Create a chart showing percentage growth from the same starting value for each stock
+plt.figure(figsize=(10, 5))
+
+for ticker in ticker_symbol:
+    price = stock_data[ticker]["Close"]
+
+    # Normalize the price data to start at 100
+    # this lets us compare performance fairly even when stocks have different prices
+    normalized_price = (price / price.iloc[0]) * 100
+
+    plt.plot(normalized_price.index, normalized_price, label=ticker)
+
+plt.title("Stock Performance Comparison")
+plt.xlabel("Date")
+plt.ylabel("Value of $100 Investment")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show(block = True)
