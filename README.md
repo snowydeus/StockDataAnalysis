@@ -3,7 +3,7 @@
 ## Project Purpose
 This project explores how historical market data, financial indicators, statistics, and economic conditions can be combined to analyze stocks.
 
-It's purpose is to help users investigate questions such as:
+Its purpose is to help users investigate questions such as:
 - How have different stocks performed historically?
 - How much risk has each stock experienced?
 - How much a stock compare with a broader market benchmark?
